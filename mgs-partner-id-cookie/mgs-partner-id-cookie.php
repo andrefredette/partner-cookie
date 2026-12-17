@@ -2,7 +2,7 @@
 /**
  * Plugin Name:	Money Guy Partner ID Cookie
  * Description: Sets a cookie from the partner_id query parameter for affiliate tracking and compliance displays
- * Version:			1.4
+ * Version:			1.1
  * Author:			Andre Fredette
  * Author URI:	https://andre.dev
  */
@@ -89,8 +89,8 @@ function mgs_set_partner_id_cookie() {
 	// the wp_unslash() inside normalize() does not strip real backslashes (e.g. "a\b").
 	$partner_id = mgs_partner_id_normalize( addslashes( $raw ) );
 
-	// Invalid or already stored: leave the existing cookie alone.
-	if ( '' === $partner_id || mgs_partner_id_read_cookie() === $partner_id ) {
+	// Invalid or a valid cookie is already stored (first-touch): leave it alone.
+	if ( '' === $partner_id || '' !== mgs_partner_id_read_cookie() ) {
 		return;
 	}
 
@@ -146,7 +146,7 @@ function mgs_partner_id_cookie_js_fallback() {
 			var all = new URLSearchParams(location.search).getAll('partner_id');
 			if (!all.length) return;
 			var value = normalize(all.pop());
-			if (!value || readCookie() === value) return;
+			if (!value || readCookie()) return;
 			// A valid ID needs no encoding; encodeURIComponent keeps it safe regardless.
 			document.cookie = 'mgs_partner_id=' + encodeURIComponent(value) +
 				'; path=/; max-age=31536000; Secure; SameSite=Lax';
